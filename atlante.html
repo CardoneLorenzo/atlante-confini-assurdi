@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlante &amp; Mappa — Atlante dei Confini Assurdi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Libreria CDN: Leaflet per mappa interattiva -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenuto">Vai al contenuto principale</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-brand" href="index.html">Atlante dei Confini Assurdi</a>
+      <nav aria-label="Menu principale">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="atlante.html" aria-current="page">Atlante &amp; Mappa</a></li>
+          <li><a class="nav-link" href="tipologie.html">Tipologie &amp; Fonti</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenuto" class="container">
+    <h1>Atlante delle anomalie geografiche</h1>
+    <p class="lead">
+      Filtra i confini anomali per tipologia o continente, esplora la posizione sulla mappa e
+      consulta l'approfondimento live dall'API di Wikipedia.
+    </p>
+
+    <section aria-labelledby="titolo-filtri">
+      <h2 id="titolo-filtri">Filtri di ricerca</h2>
+      <div class="controls-bar">
+        <div class="field">
+          <label for="filtro-categoria">Tipologia</label>
+          <select id="filtro-categoria">
+            <option value="tutte">Tutte le tipologie</option>
+            <option value="enclave">Enclave / Exclave</option>
+            <option value="condominio">Condominio</option>
+            <option value="terra_nullius">Terra nullius</option>
+            <option value="fuso_orario">Fuso orario anomalo</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filtro-continente">Continente</label>
+          <select id="filtro-continente">
+            <option value="tutti">Tutti i continenti</option>
+            <option value="Europa">Europa</option>
+            <option value="Africa">Africa</option>
+            <option value="America">America</option>
+            <option value="Asia">Asia</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="atlas-layout" aria-label="Mappa e approfondimento">
+      <div>
+        <h2>Mappa interattiva</h2>
+        <div id="map" class="map-box" role="region" aria-label="Mappa delle anomalie di confine"></div>
+        <p class="meta-note">
+          Dati cartografici: © OpenStreetMap contributors (ODbL). Libreria mappa: Leaflet (CDN).
+        </p>
+      </div>
+
+      <aside aria-labelledby="titolo-wiki">
+        <h2 id="titolo-wiki">Approfondimento live (API Wikipedia)</h2>
+        <div id="wiki-panel" class="state-box" aria-live="polite">
+          Seleziona un'anomalia dall'elenco o dalla mappa per leggere il riassunto da Wikipedia.
+        </div>
+        <p class="meta-note">
+          Fonte API esterna: Wikipedia REST API — Testi sotto licenza CC BY-SA 4.0.
+        </p>
+      </aside>
+    </section>
+
+    <section aria-labelledby="titolo-elenco">
+      <h2 id="titolo-elenco">Elenco anomalie</h2>
+      <div id="stato-dati" class="state-box" aria-live="polite">
+        Caricamento iniziale in corso...
+      </div>
+      <div id="lista-anomalie" class="card-grid" hidden></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Progetto d'esame Ipermedia e AI — Atlante dei Confini Assurdi.
+        <a href="tipologie.html">Fonti e licenze complete</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/atlante.js"></script>
+</body>
+</html>
