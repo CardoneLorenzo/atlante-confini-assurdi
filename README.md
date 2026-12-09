@@ -16,9 +16,8 @@ Chi visita il sito può:
 - `tipologie.html`: guida alle tipologie di confini (enclave, exclave, condominio, terra nullius, fusi orari anomali) con fonti e licenze.
 
 ## Sorgente dei dati e aggiornamento
-*(Da completare al passo successivo)*
-- **Sorgente:** Google Sheets pubblicato in formato CSV *(oppure Supabase)*.
-- **Come si aggiornano i dati:** modificando la tabella sul foglio di calcolo (o database); la pagina `atlante.html` legge i dati aggiornati all'apertura senza modificare il codice del sito.
+- **Sorgente:** Google Sheets pubblicato sul web in formato CSV (`pub?gid=0&single=true&output=csv`).
+- **Come si aggiornano i dati:** modificando o aggiungendo righe nel foglio Google Sheets collegato; la pagina `atlante.html` scarica e legge il CSV aggiornato all'apertura senza toccare il codice del sito.
 - **Documentazione tecnica:** vedi [dati/SCHEMA.md](dati/SCHEMA.md).
 
 ## API esterna usata
@@ -26,7 +25,7 @@ Chi visita il sito può:
 
 ## Librerie da CDN e motivo della scelta
 - **Leaflet** (jsDelivr CDN): scelta per visualizzare su mappa interattiva le coordinate esatte di enclavi e confini anomali e consentire lo zoom diretto su ciascun luogo.
-- *(Se si usa Google Sheets CSV)* **Papa Parse** (jsDelivr CDN): scelta per convertire in modo affidabile il file CSV pubblicato da Google Sheets in oggetti JavaScript gestendo virgole e apici nei testi.
+- **Papa Parse** (jsDelivr CDN): scelta per convertire in modo affidabile il file CSV pubblicato da Google Sheets in oggetti JavaScript gestendo correttamente virgole e virgolette nei testi.
 
 ## Strumenti e modelli AI usati
 - **Antigravity** (assistente AI per progettazione, generazione codice e revisione documentazione) — vedi il diario dettagliato in [progettazione/resoconto-ai.md](progettazione/resoconto-ai.md).

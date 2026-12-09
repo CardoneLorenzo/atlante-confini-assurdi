@@ -1,12 +1,10 @@
 # Schema dei dati — Atlante dei Confini Assurdi
 
-> **Stato:** Bozza iniziale da completare una volta creato il foglio Google Sheets (pubblicato come CSV) o la tabella su Supabase.
-
 ## 1. Sorgente e aggiornamento
-- **Tecnologia scelta:** Google Sheets pubblicato sul web come CSV *(oppure Supabase)*.
-- **Chi aggiorna i dati e come:** L'autore del sito modifica o aggiunge righe direttamente dal foglio di calcolo (o dalla dashboard Supabase), senza modificare HTML, CSS o JavaScript.
-- **Quantità prevista:** 15–20 anomalie geografiche reali distribuite in diversi continenti.
-- **Cosa mostra la pagina:** La pagina `atlante.html` legge l'elenco completo, popola i marker sulla mappa Leaflet, genera le schede filtrabili per categoria/continente e gestisce i quattro stati (*caricamento*, *dati*, *nessun dato*, *errore*).
+- **Tecnologia scelta:** Google Sheets pubblicato sul web in formato CSV (`output=csv`).
+- **Chi aggiorna i dati e come:** L'autore del sito modifica o aggiunge righe direttamente sul foglio Google Sheets collegato, senza modificare HTML, CSS o JavaScript.
+- **Quantità attuale:** 18 anomalie geografiche reali distribuite tra Europa, Africa, America e Asia.
+- **Cosa mostra la pagina:** La pagina `atlante.html` scarica il CSV, effettua il parsing tramite Papa Parse, popola i marker sulla mappa Leaflet, genera le schede filtrabili per testo, categoria e continente e gestisce i quattro stati (*caricamento*, *dati*, *nessun dato*, *errore*).
 
 ## 2. Entità e campi (`anomalie`)
 

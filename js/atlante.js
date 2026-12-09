@@ -1,56 +1,88 @@
-// Base iniziale di test per verificare mappa Leaflet e API Wikipedia.
-// Nel passo successivo collegheremo la sorgente dati esterna (Google Sheets CSV o Supabase).
+// Sorgente dati strutturata: Google Sheets pubblicato in formato CSV
+const DATA_CSV_URL =
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vRl6IU9aoK_rG-F9g4lBP_leKXhfqUBXouST3AanYOzUHVMx2G-mQGjqoTq38_Xtiom5nXTE3Yrs9LM/pub?gid=0&single=true&output=csv';
 
-const ANOMALIE_PROVA = [
-  {
-    id: 'baarle-hertog',
-    nome: 'Baarle-Hertog / Baarle-Nassau',
-    paesi: 'Belgio, Paesi Bassi',
-    continente: 'Europa',
-    categoria: 'enclave',
-    latitudine: 51.4436,
-    longitudine: 4.9317,
-    visitabile: 'Sì, liberamente',
-    descrizione: 'Cittadina divisa in 26 frammenti territoriali tra Belgio e Paesi Bassi.',
-    wiki_titolo: 'Baarle-Hertog'
-  },
-  {
-    id: 'isola-dei-fagiani',
-    nome: 'Isola dei Fagiani',
-    paesi: 'Francia, Spagna',
-    continente: 'Europa',
-    categoria: 'condominio',
-    latitudine: 43.3428,
-    longitudine: -1.7652,
-    visitabile: 'Visibile dalla riva (accesso riservato)',
-    descrizione: 'Condominio fluviale che cambia amministrazione ogni sei mesi.',
-    wiki_titolo: 'Isola dei Fagiani'
-  },
-  {
-    id: 'bir-tawil',
-    nome: 'Bir Tawil',
-    paesi: 'Egitto, Sudan',
-    continente: 'Africa',
-    categoria: 'terra_nullius',
-    latitudine: 21.8706,
-    longitudine: 33.7372,
-    visitabile: 'Deserto remoto, accesso complesso',
-    descrizione: 'Trapezio di territorio tra Egitto e Sudan non rivendicato da nessuno dei due Stati.',
-    wiki_titolo: 'Bir Tawil'
-  }
-];
-
-// URL dell'API esterna (Wikipedia REST API - senza chiave, CORS attivo)
+// API esterna (Wikipedia REST API - senza chiave, CORS attivo)
 const WIKI_API_BASE = 'https://it.wikipedia.org/api/rest_v1/page/summary/';
 
+const ETICHETTE_CATEGORIA = {
+  enclave: 'Enclave / Exclave',
+  condominio: 'Condominio',
+  terra_nullius: 'Terra nullius',
+  fuso_orario: 'Fuso orario anomalo',
+  confine_insolito: 'Confine insolito'
+};
+
 const statoDatiEl = document.getElementById('stato-dati');
+const conteggioEl = document.getElementById('conteggio-anomalie');
 const listaEl = document.getElementById('lista-anomalie');
 const wikiPanelEl = document.getElementById('wiki-panel');
+const filtroRicercaEl = document.getElementById('filtro-ricerca');
 const filtroCategoriaEl = document.getElementById('filtro-categoria');
 const filtroContinenteEl = document.getElementById('filtro-continente');
 
+let anomalie = [];
+let datiCaricati = false;
 let map = null;
 let markersLayer = null;
+
+function parseCoord(val) {
+  if (val === undefined || val === null || val === '') return NaN;
+  return Number(String(val).trim().replace(',', '.'));
+}
+
+function normalizzaRiga(row) {
+  const lat = parseCoord(row.latitudine);
+  const lon = parseCoord(row.longitudine);
+  return {
+    id: (row.id || '').trim(),
+    nome: (row.nome || '').trim(),
+    paesi: (row.paesi || '').trim(),
+    continente: (row.continente || '').trim(),
+    categoria: (row.categoria || '').trim(),
+    latitudine: lat,
+    longitudine: lon,
+    visitabile: (row.visitabile || '').trim(),
+    descrizione: (row.descrizione || '').trim(),
+    wiki_titolo: (row.wiki_titolo || '').trim(),
+    immagine_url: (row.immagine_url || '').trim(),
+    immagine_autore: (row.immagine_autore || '').trim(),
+    immagine_licenza: (row.immagine_licenza || '').trim()
+  };
+}
+
+function mostraStatoDati(stato, messaggio, mostraReset = false) {
+  if (stato === 'dati') {
+    statoDatiEl.hidden = true;
+    listaEl.hidden = false;
+    return;
+  }
+
+  listaEl.hidden = true;
+  conteggioEl.hidden = true;
+  statoDatiEl.hidden = false;
+  statoDatiEl.className = stato === 'errore' ? 'state-box state-error' : 'state-box';
+  statoDatiEl.innerHTML = '';
+
+  const p = document.createElement('p');
+  p.style.margin = '0';
+  p.textContent = messaggio;
+  statoDatiEl.appendChild(p);
+
+  if (mostraReset) {
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-secondary btn-small';
+    resetBtn.textContent = 'Reimposta filtri';
+    resetBtn.addEventListener('click', () => {
+      filtroRicercaEl.value = '';
+      filtroCategoriaEl.value = 'tutte';
+      filtroContinenteEl.value = 'tutti';
+      applicaFiltri();
+    });
+    statoDatiEl.appendChild(resetBtn);
+  }
+}
 
 function initMap() {
   if (typeof L === 'undefined') {
@@ -59,7 +91,7 @@ function initMap() {
     return;
   }
 
-  map = L.map('map').setView([35, 12], 3);
+  map = L.map('map').setView([30, 10], 2);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
   }).addTo(map);
@@ -118,30 +150,58 @@ async function caricaDettaglioWikipedia(titolo) {
   }
 }
 
+function creaPopupMarker(item) {
+  const box = document.createElement('div');
+  const strong = document.createElement('strong');
+  strong.textContent = item.nome;
+  const br = document.createElement('br');
+  const paesi = document.createTextNode(item.paesi);
+  box.append(strong, br, paesi);
+  return box;
+}
+
 function renderAnomalie(items) {
   listaEl.innerHTML = '';
   if (markersLayer) {
     markersLayer.clearLayers();
   }
 
-  if (items.length === 0) {
-    statoDatiEl.hidden = false;
-    statoDatiEl.className = 'state-box';
-    statoDatiEl.textContent = 'Nessuna anomalia trovata con i filtri selezionati.';
-    listaEl.hidden = true;
+  if (anomalie.length === 0) {
+    mostraStatoDati('nessun_dato', 'La sorgente dati non contiene ancora nessuna anomalia.', false);
     return;
   }
 
-  statoDatiEl.hidden = true;
-  listaEl.hidden = false;
+  if (items.length === 0) {
+    mostraStatoDati('nessun_dato', 'Nessuna anomalia corrisponde ai filtri selezionati.', true);
+    return;
+  }
+
+  mostraStatoDati('dati');
+  conteggioEl.hidden = false;
+  conteggioEl.textContent =
+    items.length === 1
+      ? '1 anomalia visualizzata.'
+      : `${items.length} anomalie visualizzate su ${anomalie.length} totali.`;
+
+  const coordsValide = [];
 
   items.forEach((item) => {
     const card = document.createElement('article');
     card.className = 'card';
 
+    if (item.immagine_url) {
+      const img = document.createElement('img');
+      img.className = 'card-img';
+      img.src = item.immagine_url;
+      img.alt = `Immagine di ${item.nome}`;
+      img.loading = 'lazy';
+      card.appendChild(img);
+    }
+
     const badge = document.createElement('span');
     badge.className = 'badge';
-    badge.textContent = `${item.categoria} · ${item.continente}`;
+    const labelCat = ETICHETTE_CATEGORIA[item.categoria] || item.categoria || 'Anomalia';
+    badge.textContent = `${labelCat} · ${item.continente}`;
 
     const h3 = document.createElement('h3');
     h3.textContent = item.nome;
@@ -153,43 +213,109 @@ function renderAnomalie(items) {
     const desc = document.createElement('p');
     desc.textContent = item.descrizione;
 
+    card.append(badge, h3, meta, desc);
+
+    if (item.immagine_url && (item.immagine_autore || item.immagine_licenza)) {
+      const credits = document.createElement('p');
+      credits.className = 'meta-note';
+      credits.textContent = `Foto: ${item.immagine_autore || 'Autore non indicato'} (${item.immagine_licenza || 'licenza da verificare'})`;
+      card.appendChild(credits);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn';
     btn.textContent = 'Zoom & scheda Wikipedia';
     btn.addEventListener('click', () => {
-      if (map) {
+      if (map && Number.isFinite(item.latitudine) && Number.isFinite(item.longitudine)) {
         map.setView([item.latitudine, item.longitudine], 8);
       }
       caricaDettaglioWikipedia(item.wiki_titolo);
     });
+    actions.appendChild(btn);
+    card.appendChild(actions);
 
-    card.append(badge, h3, meta, desc, btn);
     listaEl.appendChild(card);
 
-    if (map && markersLayer) {
+    if (map && markersLayer && Number.isFinite(item.latitudine) && Number.isFinite(item.longitudine)) {
+      coordsValide.push([item.latitudine, item.longitudine]);
       const marker = L.marker([item.latitudine, item.longitudine]).addTo(markersLayer);
-      marker.bindPopup(`<strong>${item.nome}</strong><br>${item.paesi}`);
+      marker.bindPopup(creaPopupMarker(item));
       marker.on('click', () => caricaDettaglioWikipedia(item.wiki_titolo));
     }
   });
+
+  if (map && coordsValide.length > 0) {
+    map.fitBounds(coordsValide, { padding: [30, 30], maxZoom: 6 });
+  }
 }
 
 function applicaFiltri() {
+  if (!datiCaricati) return;
+
+  const query = filtroRicercaEl.value.trim().toLowerCase();
   const cat = filtroCategoriaEl.value;
   const cont = filtroContinenteEl.value;
 
-  const filtrati = ANOMALIE_PROVA.filter((item) => {
+  const filtrati = anomalie.filter((item) => {
+    const matchQuery =
+      !query ||
+      item.nome.toLowerCase().includes(query) ||
+      item.paesi.toLowerCase().includes(query) ||
+      item.descrizione.toLowerCase().includes(query);
     const matchCat = cat === 'tutte' || item.categoria === cat;
     const matchCont = cont === 'tutti' || item.continente === cont;
-    return matchCat && matchCont;
+    return matchQuery && matchCat && matchCont;
   });
 
   renderAnomalie(filtrati);
 }
 
-initMap();
-applicaFiltri();
+async function caricaAnomalieDaCSV() {
+  mostraStatoDati('caricamento', 'Caricamento delle anomalie dal foglio Google Sheets in corso...');
 
+  try {
+    if (typeof Papa === 'undefined') {
+      throw new Error('Libreria Papa Parse non caricata.');
+    }
+
+    const response = await fetch(DATA_CSV_URL);
+    if (!response.ok) {
+      throw new Error(`Risposta HTTP ${response.status} dalla sorgente dati.`);
+    }
+
+    const csvText = await response.text();
+    const parsed = Papa.parse(csvText, {
+      header: true,
+      skipEmptyLines: true,
+      transformHeader: (header) => header.trim()
+    });
+
+    if (parsed.errors && parsed.errors.length > 0 && (!parsed.data || parsed.data.length === 0)) {
+      throw new Error('Formato CSV non valido.');
+    }
+
+    anomalie = (parsed.data || [])
+      .map(normalizzaRiga)
+      .filter((item) => item.nome !== '');
+
+    datiCaricati = true;
+    applicaFiltri();
+  } catch (err) {
+    datiCaricati = false;
+    mostraStatoDati(
+      'errore',
+      `Errore nel caricamento della sorgente dati (${err.message}). La mappa e la guida restano comunque utilizzabili.`
+    );
+  }
+}
+
+initMap();
+caricaAnomalieDaCSV();
+
+filtroRicercaEl.addEventListener('input', applicaFiltri);
 filtroCategoriaEl.addEventListener('change', applicaFiltri);
 filtroContinenteEl.addEventListener('change', applicaFiltri);
