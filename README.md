@@ -24,7 +24,7 @@ Chi visita il sito può:
 - **Wikipedia REST API** (`https://it.wikipedia.org/api/rest_v1/page/summary/{titolo}`): gratuita, senza chiave API, compatibile con richieste CORS dal browser. Viene interrogata nella pagina `atlante.html` per mostrare il riassunto enciclopedico aggiornato e l'eventuale anteprima visiva del luogo selezionato, con gestione d'errore isolata nella propria sezione.
 
 ## Librerie da CDN e motivo della scelta
-- **Leaflet** (jsDelivr CDN): scelta per visualizzare su mappa interattiva le coordinate esatte di enclavi e confini anomali e consentire lo zoom diretto su ciascun luogo.
+- **MapLibre GL JS (v5)** (jsDelivr CDN): scelta per visualizzare il pianeta in 3D (proiezione *globe* stile Google Earth) con supporto nativo a mouse su desktop e touch su smartphone, animazioni di volo sui punti di interesse e marker accessibili.
 - **Papa Parse** (jsDelivr CDN): scelta per convertire in modo affidabile il file CSV pubblicato da Google Sheets in oggetti JavaScript gestendo correttamente virgole e virgolette nei testi.
 
 ## Strumenti e modelli AI usati
@@ -32,6 +32,6 @@ Chi visita il sito può:
 
 ## Fonti e licenze dei contenuti di altri
 - **Caratteri tipografici:** *Fraunces* e *Plus Jakarta Sans* da Google Fonts (licenza SIL Open Font License 1.1).
-- **Tasselli cartografici della mappa:** OpenStreetMap contributors (licenza ODbL).
+- **Immagini satellitari del globo 3D:** EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020) — licenza CC BY-NC-SA 4.0 (uso non commerciale / didattico).
 - **Testi e anteprime dell'API esterna:** Wikipedia / Wikimedia Foundation (licenza CC BY-SA 4.0).
 - *(Aggiungere qui fonti e licenze delle eventuali immagini inserite nel dataset).*

@@ -5,6 +5,13 @@ const DATA_CSV_URL =
 // API esterna (Wikipedia REST API - senza chiave, CORS attivo)
 const WIKI_API_BASE = 'https://it.wikipedia.org/api/rest_v1/page/summary/';
 
+const GLOBE_DEFAULT_VIEW = {
+  center: [12, 28],
+  zoom: 1.5,
+  pitch: 0,
+  bearing: 0
+};
+
 const ETICHETTE_CATEGORIA = {
   enclave: 'Enclave / Exclave',
   condominio: 'Condominio',
@@ -20,28 +27,38 @@ const wikiPanelEl = document.getElementById('wiki-panel');
 const filtroRicercaEl = document.getElementById('filtro-ricerca');
 const filtroCategoriaEl = document.getElementById('filtro-categoria');
 const filtroContinenteEl = document.getElementById('filtro-continente');
+const btnResetGloboEl = document.getElementById('btn-reset-globo');
 
 let anomalie = [];
 let datiCaricati = false;
 let map = null;
-let markersLayer = null;
+let markers = [];
+let activePopup = null;
 
 function parseCoord(val) {
   if (val === undefined || val === null || val === '') return NaN;
-  return Number(String(val).trim().replace(',', '.'));
+  const parsed = Number(String(val).trim().replace(',', '.'));
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
+function hasValidCoords(item) {
+  return (
+    Number.isFinite(item.latitudine) &&
+    Number.isFinite(item.longitudine) &&
+    Math.abs(item.latitudine) <= 90 &&
+    Math.abs(item.longitudine) <= 180
+  );
 }
 
 function normalizzaRiga(row) {
-  const lat = parseCoord(row.latitudine);
-  const lon = parseCoord(row.longitudine);
   return {
     id: (row.id || '').trim(),
     nome: (row.nome || '').trim(),
     paesi: (row.paesi || '').trim(),
     continente: (row.continente || '').trim(),
     categoria: (row.categoria || '').trim(),
-    latitudine: lat,
-    longitudine: lon,
+    latitudine: parseCoord(row.latitudine),
+    longitudine: parseCoord(row.longitudine),
     visitabile: (row.visitabile || '').trim(),
     descrizione: (row.descrizione || '').trim(),
     wiki_titolo: (row.wiki_titolo || '').trim(),
@@ -84,19 +101,94 @@ function mostraStatoDati(stato, messaggio, mostraReset = false) {
   }
 }
 
-function initMap() {
-  if (typeof L === 'undefined') {
+function initGlobe() {
+  if (typeof maplibregl === 'undefined') {
     document.getElementById('map').innerHTML =
-      '<div class="state-box state-error">Impossibile caricare la libreria mappa (Leaflet).</div>';
+      '<div class="state-box state-error">Impossibile caricare la libreria 3D (MapLibre GL JS).</div>';
     return;
   }
 
-  map = L.map('map').setView([30, 10], 2);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors'
-  }).addTo(map);
+  map = new maplibregl.Map({
+    container: 'map',
+    center: GLOBE_DEFAULT_VIEW.center,
+    zoom: GLOBE_DEFAULT_VIEW.zoom,
+    pitch: GLOBE_DEFAULT_VIEW.pitch,
+    bearing: GLOBE_DEFAULT_VIEW.bearing,
+    maxZoom: 16,
+    style: {
+      version: 8,
+      projection: { type: 'globe' },
+      sources: {
+        satellite: {
+          type: 'raster',
+          tiles: [
+            'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg'
+          ],
+          tileSize: 256,
+          maxzoom: 14,
+          attribution: 'EOxCloudless by EOX IT Services GmbH (CC BY-NC-SA 4.0)'
+        }
+      },
+      layers: [
+        {
+          id: 'satellite-layer',
+          type: 'raster',
+          source: 'satellite'
+        }
+      ],
+      sky: {
+        'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0]
+      }
+    }
+  });
 
-  markersLayer = L.layerGroup().addTo(map);
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+
+  map.on('style.load', () => {
+    if (typeof map.setProjection === 'function') {
+      map.setProjection({ type: 'globe' });
+    }
+  });
+}
+
+function clearMarkers() {
+  markers.forEach((m) => m.remove());
+  markers = [];
+  if (activePopup) {
+    activePopup.remove();
+    activePopup = null;
+  }
+}
+
+function creaPopupNode(item) {
+  const box = document.createElement('div');
+  const strong = document.createElement('strong');
+  strong.textContent = item.nome;
+  const br = document.createElement('br');
+  const paesi = document.createTextNode(item.paesi);
+  box.append(strong, br, paesi);
+  return box;
+}
+
+function focusSulGlobo(item) {
+  if (!map || !hasValidCoords(item)) return;
+
+  map.flyTo({
+    center: [item.longitudine, item.latitudine],
+    zoom: 9,
+    pitch: 40,
+    duration: 1600,
+    essential: true
+  });
+
+  if (activePopup) {
+    activePopup.remove();
+  }
+
+  activePopup = new maplibregl.Popup({ offset: 16 })
+    .setLngLat([item.longitudine, item.latitudine])
+    .setDOMContent(creaPopupNode(item))
+    .addTo(map);
 }
 
 async function caricaDettaglioWikipedia(titolo) {
@@ -150,21 +242,9 @@ async function caricaDettaglioWikipedia(titolo) {
   }
 }
 
-function creaPopupMarker(item) {
-  const box = document.createElement('div');
-  const strong = document.createElement('strong');
-  strong.textContent = item.nome;
-  const br = document.createElement('br');
-  const paesi = document.createTextNode(item.paesi);
-  box.append(strong, br, paesi);
-  return box;
-}
-
 function renderAnomalie(items) {
   listaEl.innerHTML = '';
-  if (markersLayer) {
-    markersLayer.clearLayers();
-  }
+  clearMarkers();
 
   if (anomalie.length === 0) {
     mostraStatoDati('nessun_dato', 'La sorgente dati non contiene ancora nessuna anomalia.', false);
@@ -177,13 +257,8 @@ function renderAnomalie(items) {
   }
 
   mostraStatoDati('dati');
-  conteggioEl.hidden = false;
-  conteggioEl.textContent =
-    items.length === 1
-      ? '1 anomalia visualizzata.'
-      : `${items.length} anomalie visualizzate su ${anomalie.length} totali.`;
 
-  const coordsValide = [];
+  let markerValidi = 0;
 
   items.forEach((item) => {
     const card = document.createElement('article');
@@ -228,11 +303,9 @@ function renderAnomalie(items) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn';
-    btn.textContent = 'Zoom & scheda Wikipedia';
+    btn.textContent = 'Vola sul globo & Wikipedia';
     btn.addEventListener('click', () => {
-      if (map && Number.isFinite(item.latitudine) && Number.isFinite(item.longitudine)) {
-        map.setView([item.latitudine, item.longitudine], 8);
-      }
+      focusSulGlobo(item);
       caricaDettaglioWikipedia(item.wiki_titolo);
     });
     actions.appendChild(btn);
@@ -240,17 +313,37 @@ function renderAnomalie(items) {
 
     listaEl.appendChild(card);
 
-    if (map && markersLayer && Number.isFinite(item.latitudine) && Number.isFinite(item.longitudine)) {
-      coordsValide.push([item.latitudine, item.longitudine]);
-      const marker = L.marker([item.latitudine, item.longitudine]).addTo(markersLayer);
-      marker.bindPopup(creaPopupMarker(item));
-      marker.on('click', () => caricaDettaglioWikipedia(item.wiki_titolo));
+    if (map && hasValidCoords(item)) {
+      markerValidi += 1;
+      const pinEl = document.createElement('button');
+      pinEl.type = 'button';
+      pinEl.className = 'globe-pin';
+      pinEl.setAttribute('aria-label', `Mostra ${item.nome} sul globo 3D`);
+
+      pinEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        focusSulGlobo(item);
+        caricaDettaglioWikipedia(item.wiki_titolo);
+      });
+
+      const marker = new maplibregl.Marker({ element: pinEl })
+        .setLngLat([item.longitudine, item.latitudine])
+        .addTo(map);
+
+      markers.push(marker);
     }
   });
 
-  if (map && coordsValide.length > 0) {
-    map.fitBounds(coordsValide, { padding: [30, 30], maxZoom: 6 });
-  }
+  conteggioEl.hidden = false;
+  const testoBase =
+    items.length === 1
+      ? '1 anomalia visualizzata.'
+      : `${items.length} anomalie visualizzate su ${anomalie.length} totali.`;
+
+  conteggioEl.textContent =
+    markerValidi === 0
+      ? `${testoBase} (Attenzione: nessuna coordinata valida trovata nel CSV per i pin sul globo.)`
+      : testoBase;
 }
 
 function applicaFiltri() {
@@ -308,14 +401,32 @@ async function caricaAnomalieDaCSV() {
     datiCaricati = false;
     mostraStatoDati(
       'errore',
-      `Errore nel caricamento della sorgente dati (${err.message}). La mappa e la guida restano comunque utilizzabili.`
+      `Errore nel caricamento della sorgente dati (${err.message}). Il globo e la guida restano comunque utilizzabili.`
     );
   }
 }
 
-initMap();
+initGlobe();
 caricaAnomalieDaCSV();
 
 filtroRicercaEl.addEventListener('input', applicaFiltri);
 filtroCategoriaEl.addEventListener('change', applicaFiltri);
 filtroContinenteEl.addEventListener('change', applicaFiltri);
+
+if (btnResetGloboEl) {
+  btnResetGloboEl.addEventListener('click', () => {
+    if (!map) return;
+    if (activePopup) {
+      activePopup.remove();
+      activePopup = null;
+    }
+    map.flyTo({
+      center: GLOBE_DEFAULT_VIEW.center,
+      zoom: GLOBE_DEFAULT_VIEW.zoom,
+      pitch: GLOBE_DEFAULT_VIEW.pitch,
+      bearing: GLOBE_DEFAULT_VIEW.bearing,
+      duration: 1400,
+      essential: true
+    });
+  });
+}

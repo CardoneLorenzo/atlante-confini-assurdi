@@ -4,7 +4,7 @@
 - **Tecnologia scelta:** Google Sheets pubblicato sul web in formato CSV (`output=csv`).
 - **Chi aggiorna i dati e come:** L'autore del sito modifica o aggiunge righe direttamente sul foglio Google Sheets collegato, senza modificare HTML, CSS o JavaScript.
 - **Quantità attuale:** 18 anomalie geografiche reali distribuite tra Europa, Africa, America e Asia.
-- **Cosa mostra la pagina:** La pagina `atlante.html` scarica il CSV, effettua il parsing tramite Papa Parse, popola i marker sulla mappa Leaflet, genera le schede filtrabili per testo, categoria e continente e gestisce i quattro stati (*caricamento*, *dati*, *nessun dato*, *errore*).
+- **Cosa mostra la pagina:** La pagina `atlante.html` scarica il CSV, effettua il parsing tramite Papa Parse, posiziona i punti di interesse sul globo 3D MapLibre GL JS, genera le schede filtrabili per testo, categoria e continente e gestisce i quattro stati (*caricamento*, *dati*, *nessun dato*, *errore*).
 
 ## 2. Entità e campi (`anomalie`)
 

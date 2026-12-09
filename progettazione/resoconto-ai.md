@@ -35,3 +35,12 @@ Alla fine di **ogni sessione di lavoro**, aggiungi in fondo una nuova sezione co
   - *Aggiunti* ricerca testuale libera (`filtro-ricerca`), opzione `Confine insolito` e `Oceania` nei filtri, aggiornamento di `tipologie.html`, `README.md`, `dati/SCHEMA.md` e `css/style.css`.
 - **Come è stato verificato:** Da verificare in locale con Live Server e dopo il push su GitHub Pages (caricamento delle 18 righe CSV, stato vuoto selezionando Oceania o una ricerca senza risultati, stato errore e API Wikipedia).
 - **Problemi risolti:** Gestita la normalizzazione di eventuali coordinate decimali con virgola o punto e separato lo stato di errore del CSV da quello dell'API esterna di Wikipedia.
+
+## Sessione 3 — Diagnosi bug coordinate CSV e passaggio al globo 3D (MapLibre GL JS)
+- **Che cosa è stato chiesto:** Individuare perché non comparivano tutte le anomalie/marker sul sito pubblicato e sostituire la mappa 2D con un globo 3D interattivo stile Google Earth usabile con mouse su PC e touch su smartphone.
+- **Che cosa è stato usato, modificato o scartato:**
+  - *Individuato il bug sul CSV di Google Sheets:* Google Sheets (con impostazioni italiane) aveva convertito automaticamente le coordinate decimali (es. `51.4436`) in durate orarie (`124.56.00`), rendendo `NaN` tutte le coordinate al parsing e impedendo la visualizzazione dei pin.
+  - *Sostituita* la libreria **Leaflet** con **MapLibre GL JS (v5)** in modalità `projection: { type: 'globe' }` abbinata ai tasselli satellitari gratuiti **EOxCloudless** (con atmosfera 3D, `flyTo` animato verso il luogo scelto, pin `<button>` accessibili da tastiera/touch e pulsante *Vista pianeta*).
+  - *Aggiornati* `atlante.html`, `css/style.css`, `js/atlante.js`, `tipologie.html`, `README.md` e `dati/SCHEMA.md` (inclusa validazione del range coordinate `[-90, 90]` / `[-180, 180]`).
+- **Come è stato verificato:** Ispezione diretta dell'output CSV pubblico di Google Sheets (che ha confermato la presenza di 18 righe ma con coordinate alterate in formato `HH.MM.SS`). Da verificare online dopo il ripristino delle coordinate in formato testo su Google Sheets e il nuovo push su GitHub Pages.
+- **Problemi risolti:** Risolta la causa della mancata visualizzazione dei marker su mappa/globo e implementata la navigazione planetaria 3D desktop + mobile senza chiavi API.

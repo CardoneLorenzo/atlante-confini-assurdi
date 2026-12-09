@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <!-- Libreria CDN: Leaflet per mappa interattiva -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <!-- Libreria CDN: MapLibre GL JS per globo 3D interattivo -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -68,12 +68,19 @@
       </div>
     </section>
 
-    <section class="atlas-layout" aria-label="Mappa e approfondimento">
+    <section class="atlas-layout" aria-label="Globo 3D e approfondimento">
       <div>
-        <h2>Mappa interattiva</h2>
-        <div id="map" class="map-box" role="region" aria-label="Mappa delle anomalie di confine"></div>
+        <div class="globe-header">
+          <h2>Globo interattivo 3D</h2>
+          <button id="btn-reset-globo" type="button" class="btn btn-secondary btn-small">
+            Vista pianeta
+          </button>
+        </div>
+        <div id="map" class="map-box" role="region" aria-label="Globo 3D delle anomalie di confine"></div>
         <p class="meta-note">
-          Dati cartografici: © OpenStreetMap contributors (ODbL). Libreria mappa: Leaflet (CDN).
+          Trascina per ruotare il pianeta, usa rotellina o due dita (touch) per avvicinarti.
+          Immagini satellitari: <a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a>
+          by EOX IT Services GmbH (CC BY-NC-SA 4.0). Libreria 3D: MapLibre GL JS (CDN).
         </p>
       </div>
 
@@ -110,7 +117,7 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="js/atlante.js"></script>
 </body>
