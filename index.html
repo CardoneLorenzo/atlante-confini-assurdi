@@ -25,55 +25,130 @@
     </div>
   </header>
 
-  <main id="contenuto" class="container">
-    <section class="hero">
-      <span class="eyebrow">Geografia politica &amp; curiosità di viaggio</span>
-      <h1>Quando le linee sulle mappe diventano storie incredibili</h1>
-      <p class="lead">
-        Esistono paesi incastrati dentro altri paesi, isole che cambiano bandiera ogni sei mesi
-        e strisce di deserto che nessuno Stato vuole rivendicare. Questo atlante raccoglie le
-        anomalie di confine reali da scoprire o visitare.
-      </p>
-      <p>
-        <a class="btn" href="atlante.html">Esplora l'atlante interattivo</a>
-        <a class="btn btn-secondary" href="tipologie.html">Scopri le tipologie</a>
-      </p>
-    </section>
+  <main id="contenuto" class="atlas-story">
+    <div id="inizio-home" class="scroll-anchor" aria-hidden="true"></div>
 
-    <section aria-labelledby="titolo-evidenza">
-      <h2 id="titolo-evidenza">Tre casi emblematici per iniziare</h2>
-      <div class="card-grid card-grid--three">
-        <article class="card">
-          <span class="badge">Enclave</span>
-          <h3>Baarle-Hertog &amp; Baarle-Nassau</h3>
-          <p>
-            Un labirinto di 26 frammenti tra Belgio e Paesi Bassi dove i confini passano
-            letteralmente attraverso i giardini e le porte di casa.
+    <!-- SEZIONE 1: Introduzione principale -->
+    <section id="sezione-intro-home" class="story-step story-intro" aria-labelledby="titolo-home">
+      <div class="container story-intro-inner">
+        <div class="hero">
+          <span class="eyebrow">Geografia politica &amp; curiosità di viaggio</span>
+          <h1 id="titolo-home">Quando le linee sulle mappe diventano storie incredibili</h1>
+          <p class="lead">
+            Esistono paesi incastrati dentro altri paesi, isole che cambiano bandiera ogni sei mesi
+            e strisce di deserto che nessuno Stato vuole rivendicare. Questo atlante raccoglie le
+            anomalie di confine reali da scoprire o visitare.
           </p>
-        </article>
+          <p class="hero-actions">
+            <a class="btn btn-icon" href="atlante.html">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M2 12h20"></path>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span>Esplora l'atlante interattivo</span>
+            </a>
+            <a class="btn btn-secondary btn-icon" href="tipologie.html">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
+              </svg>
+              <span>Scopri le tipologie</span>
+            </a>
+          </p>
+        </div>
 
-        <article class="card">
-          <span class="badge">Condominio</span>
-          <h3>Isola dei Fagiani</h3>
-          <p>
-            Sul fiume Bidasoa, questa piccola isola è amministrata a turno per sei mesi
-            dalla Spagna e per sei mesi dalla Francia.
-          </p>
-        </article>
-
-        <article class="card">
-          <span class="badge">Terra nullius</span>
-          <h3>Bir Tawil</h3>
-          <p>
-            Un trapezio di deserto tra Egitto e Sudan che nessuno dei due Stati rivendica
-            per motivi legati a due vecchi confini coloniali incompatibili.
-          </p>
-        </article>
+        <div class="story-scroll-actions">
+          <a class="btn btn-scroll" href="#inizio-casi">
+            <span>Tre casi emblematici</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path>
+              <path d="m19 12-7 7-7-7"></path>
+            </svg>
+          </a>
+        </div>
       </div>
     </section>
+
+    <div id="inizio-casi" class="scroll-anchor" aria-hidden="true"></div>
+
+    <!-- SEZIONE 2: Tre casi emblematici per iniziare -->
+    <section id="casi-emblematici" class="story-step story-list" aria-labelledby="titolo-evidenza">
+      <div class="container">
+        <div class="list-header-row">
+          <h2 id="titolo-evidenza">Tre casi emblematici per iniziare</h2>
+        </div>
+
+        <div class="card-grid card-grid--three">
+          <article class="card card-interactive">
+            <span class="badge">Enclave</span>
+            <h3>Baarle-Hertog &amp; Baarle-Nassau</h3>
+            <p>
+              Un labirinto di 26 frammenti tra Belgio e Paesi Bassi dove i confini passano
+              letteralmente attraverso i giardini e le porte di casa.
+            </p>
+            <div class="card-actions card-links">
+              <a class="btn btn-small" href="atlante.html?id=baarle-hertog#inizio-globo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>Vedi sul globo 3D</span>
+              </a>
+              <a class="text-link" href="https://it.wikipedia.org/wiki/Baarle-Hertog" target="_blank" rel="noopener noreferrer">
+                <span>Scheda approfondita (Wikipedia)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="card card-interactive">
+            <span class="badge">Condominio</span>
+            <h3>Isola dei Fagiani</h3>
+            <p>
+              Sul fiume Bidasoa, questa piccola isola è amministrata a turno per sei mesi
+              dalla Spagna e per sei mesi dalla Francia.
+            </p>
+            <div class="card-actions card-links">
+              <a class="btn btn-small" href="atlante.html?id=isola-dei-fagiani#inizio-globo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>Vedi sul globo 3D</span>
+              </a>
+              <a class="text-link" href="https://it.wikipedia.org/wiki/Isola_dei_Fagiani" target="_blank" rel="noopener noreferrer">
+                <span>Scheda approfondita (Wikipedia)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="card card-interactive">
+            <span class="badge">Terra nullius</span>
+            <h3>Bir Tawil</h3>
+            <p>
+              Un trapezio di deserto tra Egitto e Sudan che nessuno dei due Stati rivendica
+              per motivi legati a due vecchi confini coloniali incompatibili.
+            </p>
+            <div class="card-actions card-links">
+              <a class="btn btn-small" href="atlante.html?id=bir-tawil#inizio-globo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span>Vedi sul globo 3D</span>
+              </a>
+              <a class="text-link" href="https://it.wikipedia.org/wiki/Bir_Tawil" target="_blank" rel="noopener noreferrer">
+                <span>Scheda approfondita (Wikipedia)</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <a id="btn-torna-intro" class="btn btn-scroll btn-scroll--up btn-scroll-fixed" href="#inizio-home" data-scroll-return data-scroll-trigger="#inizio-casi" hidden>
+      <span>Torna all'inizio</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5"></path>
+        <path d="m5 12 7-7 7 7"></path>
+      </svg>
+    </a>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer story-footer">
     <div class="container">
       <p>
         Progetto d'esame Ipermedia e AI — Atlante dei Confini Assurdi.
@@ -82,5 +157,7 @@
       </p>
     </div>
   </footer>
+
+  <script src="js/scroll-story.js"></script>
 </body>
 </html>

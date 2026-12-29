@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="page-atlante">
   <a class="skip-link" href="#contenuto">Vai al contenuto principale</a>
 
   <header class="site-header">
@@ -27,88 +27,153 @@
     </div>
   </header>
 
-  <main id="contenuto" class="container">
-    <h1>Atlante delle anomalie geografiche</h1>
-    <p class="lead">
-      Filtra i confini anomali per tipologia o continente, esplora la posizione sulla mappa e
-      consulta l'approfondimento live dall'API di Wikipedia.
-    </p>
-
-    <section aria-labelledby="titolo-filtri">
-      <h2 id="titolo-filtri">Filtri di ricerca</h2>
-      <div class="controls-bar">
-        <div class="field">
-          <label for="filtro-ricerca">Cerca luogo o paese</label>
-          <input id="filtro-ricerca" type="search" placeholder="Es. Italia, Belgio, isola...">
-        </div>
-
-        <div class="field">
-          <label for="filtro-categoria">Tipologia</label>
-          <select id="filtro-categoria">
-            <option value="tutte">Tutte le tipologie</option>
-            <option value="enclave">Enclave / Exclave</option>
-            <option value="condominio">Condominio</option>
-            <option value="terra_nullius">Terra nullius</option>
-            <option value="fuso_orario">Fuso orario anomalo</option>
-            <option value="confine_insolito">Confine insolito</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="filtro-continente">Continente</label>
-          <select id="filtro-continente">
-            <option value="tutti">Tutti i continenti</option>
-            <option value="Europa">Europa</option>
-            <option value="Africa">Africa</option>
-            <option value="America">America</option>
-            <option value="Asia">Asia</option>
-            <option value="Oceania">Oceania</option>
-          </select>
+  <main id="contenuto" class="atlas-story">
+    <!-- PAGINA 1: Introduzione a pieno schermo -->
+    <section id="sezione-intro" class="story-step story-intro" aria-labelledby="titolo-atlante">
+      <div class="container story-intro-inner">
+        <span class="eyebrow">Atlante interattivo</span>
+        <h1 id="titolo-atlante">Atlante delle anomalie geografiche</h1>
+        <p class="lead story-intro-box">
+          Filtra i confini anomali per tipologia o continente, esplora la posizione sul pianeta
+          tridimensionale e consulta l'approfondimento live dall'API di Wikipedia.
+        </p>
+        <div class="story-scroll-actions">
+          <a class="btn btn-scroll" href="#inizio-globo">
+            <span>Scorri al globo 3D</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path>
+              <path d="m19 12-7 7-7-7"></path>
+            </svg>
+          </a>
         </div>
       </div>
     </section>
 
-    <section class="atlas-layout" aria-label="Globo 3D e approfondimento">
-      <div>
-        <div class="globe-header">
-          <h2>Globo interattivo 3D</h2>
-          <button id="btn-reset-globo" type="button" class="btn btn-secondary btn-small">
-            Vista pianeta
-          </button>
+    <!-- Ancora non-sticky per lo scorrimento verso il globo -->
+    <div id="inizio-globo" class="scroll-anchor" aria-hidden="true"></div>
+
+    <!-- PAGINA 2: Globo interattivo 3D a schermo pieno + Filtri + Scheda Wikipedia -->
+    <section id="globo" class="story-step story-globe" aria-label="Globo 3D, filtri e approfondimento">
+      <div class="container story-globe-inner">
+        <div class="globe-toolbar">
+          <div class="globe-title-row">
+            <h2>Globo interattivo 3D</h2>
+            <div class="globe-actions">
+              <button id="btn-fullscreen-globo" type="button" class="btn btn-secondary btn-small" aria-pressed="false">
+                Schermo intero
+              </button>
+              <a class="btn btn-scroll" href="#inizio-elenco">
+                <span>Elenco</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14"></path>
+                  <path d="m19 12-7 7-7-7"></path>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="controls-bar controls-bar--compact" role="region" aria-label="Filtri di ricerca">
+            <div class="field">
+              <label for="filtro-ricerca">Cerca luogo o paese</label>
+              <input id="filtro-ricerca" type="search" placeholder="Es. Italia, Belgio, isola...">
+            </div>
+
+            <div class="field">
+              <label for="filtro-categoria">Tipologia</label>
+              <select id="filtro-categoria">
+                <option value="tutte">Tutte le tipologie</option>
+                <option value="enclave">Enclave / Exclave</option>
+                <option value="condominio">Condominio</option>
+                <option value="terra_nullius">Terra nullius</option>
+                <option value="fuso_orario">Fuso orario anomalo</option>
+                <option value="confine_insolito">Confine insolito</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="filtro-continente">Continente</label>
+              <select id="filtro-continente">
+                <option value="tutti">Tutti i continenti</option>
+                <option value="Europa">Europa</option>
+                <option value="Africa">Africa</option>
+                <option value="America">America</option>
+                <option value="Asia">Asia</option>
+                <option value="Oceania">Oceania</option>
+              </select>
+            </div>
+          </div>
         </div>
-        <div id="map" class="map-box" role="region" aria-label="Globo 3D delle anomalie di confine"></div>
+
+        <div class="atlas-layout">
+          <div class="atlas-globe-col">
+            <div id="globe-wrapper" class="globe-wrapper">
+              <button id="btn-exit-fullscreen" type="button" class="btn btn-small globe-exit-btn" hidden>
+                Esci da schermo intero
+              </button>
+              <button id="btn-reset-globo" type="button" class="btn btn-small globe-reset-btn" title="Torna alla vista iniziale del pianeta">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <span>Vista pianeta</span>
+              </button>
+              <div id="map" class="map-box" role="region" aria-label="Globo 3D delle anomalie di confine"></div>
+            </div>
+            <p class="meta-note">
+              Trascina per ruotare il pianeta, usa rotellina o due dita (touch) per avvicinarti.
+              Immagini satellitari: <a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a>
+              by EOX IT Services GmbH (CC BY-NC-SA 4.0). Libreria 3D: MapLibre GL JS (CDN).
+            </p>
+          </div>
+
+          <aside class="wiki-aside" aria-labelledby="titolo-wiki">
+            <h3 id="titolo-wiki">Approfondimento live (API Wikipedia)</h3>
+            <div id="wiki-panel" class="state-box wiki-panel-scroll" aria-live="polite">
+              Seleziona un pin sul globo o una scheda nell'elenco per leggere il riassunto e vedere i dettagli da Wikipedia.
+            </div>
+            <p class="meta-note">
+              Fonte API esterna: Wikipedia REST API — Testi sotto licenza CC BY-SA 4.0.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ancora non-sticky per lo scorrimento verso l'elenco -->
+    <div id="inizio-elenco" class="scroll-anchor" aria-hidden="true"></div>
+
+    <!-- PAGINA 3: Elenco anomalie -->
+    <section id="elenco" class="story-step story-list" aria-labelledby="titolo-elenco">
+      <div class="container">
+        <div class="list-header-row">
+          <div>
+            <h2 id="titolo-elenco">Elenco anomalie</h2>
+            <p id="conteggio-anomalie" class="meta-note" hidden></p>
+          </div>
+        </div>
+
+        <div id="stato-dati" class="state-box" aria-live="polite">
+          Caricamento delle anomalie in corso...
+        </div>
+        <div id="cartelle-continenti" class="continent-folders" hidden>
+          <div id="folder-tabs" class="folder-tabs" role="tablist" aria-label="Cartelle per continente"></div>
+          <div id="folder-panel" class="folder-panel" role="tabpanel">
+            <div id="lista-anomalie" class="card-grid"></div>
+          </div>
+        </div>
         <p class="meta-note">
-          Trascina per ruotare il pianeta, usa rotellina o due dita (touch) per avvicinarti.
-          Immagini satellitari: <a href="https://cloudless.eox.at" target="_blank" rel="noopener noreferrer">EOxCloudless</a>
-          by EOX IT Services GmbH (CC BY-NC-SA 4.0). Libreria 3D: MapLibre GL JS (CDN).
+          Sorgente dati: Google Sheets pubblico (CSV) elaborato tramite libreria Papa Parse (CDN).
         </p>
       </div>
-
-      <aside aria-labelledby="titolo-wiki">
-        <h2 id="titolo-wiki">Approfondimento live (API Wikipedia)</h2>
-        <div id="wiki-panel" class="state-box" aria-live="polite">
-          Seleziona un'anomalia dall'elenco o dalla mappa per leggere il riassunto da Wikipedia.
-        </div>
-        <p class="meta-note">
-          Fonte API esterna: Wikipedia REST API — Testi sotto licenza CC BY-SA 4.0.
-        </p>
-      </aside>
     </section>
 
-    <section aria-labelledby="titolo-elenco">
-      <h2 id="titolo-elenco">Elenco anomalie</h2>
-      <p id="conteggio-anomalie" class="meta-note" hidden></p>
-      <div id="stato-dati" class="state-box" aria-live="polite">
-        Caricamento delle anomalie in corso...
-      </div>
-      <div id="lista-anomalie" class="card-grid" hidden></div>
-      <p class="meta-note">
-        Sorgente dati: Google Sheets pubblico (CSV) elaborato tramite libreria Papa Parse (CDN).
-      </p>
-    </section>
+    <a id="btn-torna-globo" class="btn btn-scroll btn-scroll--up btn-scroll-fixed" href="#inizio-globo" data-scroll-return data-scroll-trigger="#inizio-elenco" hidden>
+      <span>Torna al globo 3D</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5"></path>
+        <path d="m5 12 7-7 7 7"></path>
+      </svg>
+    </a>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer story-footer">
     <div class="container">
       <p>
         Progetto d'esame Ipermedia e AI — Atlante dei Confini Assurdi.
@@ -119,6 +184,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="js/scroll-story.js"></script>
   <script src="js/atlante.js"></script>
 </body>
 </html>
